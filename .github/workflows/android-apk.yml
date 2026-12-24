@@ -1,6 +1,7 @@
 
 
 
+
 name: Build Megha Cut Studio APK
 
 on:
@@ -26,6 +27,14 @@ jobs:
           unzip -q MeghaCutStudio_Milestone07.zip
           cp -a MeghaCutStudio_Milestone07/. .
 
+      - name: Verify project files
+        run: |
+          echo "Checking Android project..."
+          ls -la
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f app/build.gradle.kts
+
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
@@ -38,7 +47,9 @@ jobs:
           gradle-version: '8.9'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         run: |
@@ -48,7 +59,13 @@ jobs:
             "build-tools;35.0.0"
 
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
+      - name: Verify Android SDK
+        run: |
+          adb version
+          sdkmanager --list_installed
 
       - name: Build Debug APK
         run: |
